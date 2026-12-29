@@ -12,6 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090B0E'/%3E%3Ccircle cx='32' cy='35' r='19' fill='none' stroke='%2310B981' stroke-width='5'/%3E%3Cpath d='M25 11h14M32 11v5M32 35l9-9' stroke='%2338BDF8' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='35' r='3' fill='%23F8FAFC'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090B0E'/%3E%3Ccircle cx='32' cy='35' r='19' fill='none' stroke='%2310B981' stroke-width='5'/%3E%3Cpath d='M25 11h14M32 11v5M32 35l9-9' stroke='%2338BDF8' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='35' r='3' fill='%23F8FAFC'/%3E%3C/svg%3E">
   <title>Coach Rounds · Séances 1, 2, 3</title>
+  <link rel="stylesheet" href="./ppl/ppl.css">
   <style>
     :root {
       --bg: #090B0E;
@@ -162,7 +163,7 @@
       flex: 1;
       min-width: 0;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 2px;
       padding: 3px;
       background: var(--card);
@@ -1622,6 +1623,10 @@
           <span class="session-title">S3</span>
           <span class="session-sub">Cardio</span>
         </button>
+        <button type="button" class="session-tab" id="pplMainTab" data-session="ppl">
+          <span class="session-title">PPL</span>
+          <span class="session-sub">Muscu</span>
+        </button>
       </nav>
       <div class="toolbar-actions">
         <button type="button" class="chip-btn" id="openProgramBtn" aria-label="Liste des exercices" title="Liste">📋</button>
@@ -1715,6 +1720,52 @@
     </section>
 
     <div class="status-line" id="statusLine"></div>
+
+    <!-- Section PPL + Abdos (masquée hors mode PPL) -->
+    <section class="ppl-view" id="pplView" aria-label="Routine musculation Push Pull Legs et Abdos">
+      <div class="ppl-top-bar">
+        <div class="ppl-subtabs" role="tablist" aria-label="Choisir une séance PPL">
+          <button type="button" class="ppl-subtab active" data-ppl-tab="push">
+            <span class="ppl-subtab-title">Push</span>
+            <span class="ppl-subtab-day">Mer</span>
+          </button>
+          <button type="button" class="ppl-subtab" data-ppl-tab="pull">
+            <span class="ppl-subtab-title">Pull</span>
+            <span class="ppl-subtab-day">Ven</span>
+          </button>
+          <button type="button" class="ppl-subtab" data-ppl-tab="legs">
+            <span class="ppl-subtab-title">Legs</span>
+            <span class="ppl-subtab-day">Sam</span>
+          </button>
+          <button type="button" class="ppl-subtab" data-ppl-tab="abs">
+            <span class="ppl-subtab-title">Abdos</span>
+            <span class="ppl-subtab-day">2–3×</span>
+          </button>
+        </div>
+        <div class="ppl-icon-actions">
+          <button type="button" class="chip-btn" data-action="open-history" aria-label="Historique PPL" title="Historique PPL">📅</button>
+          <button type="button" class="chip-btn" data-action="open-settings" aria-label="Réglages PPL" title="Réglages PPL">⚙️</button>
+        </div>
+      </div>
+
+      <div class="ppl-scroll" id="pplScroll"></div>
+
+      <div class="ppl-bottom-dock">
+        <div class="ppl-rest-bar" id="pplRestBar">
+          <div class="ppl-rest-time" id="pplRestTime">1:00</div>
+          <div class="ppl-rest-info">
+            <div class="ppl-rest-label" id="pplRestLabel">Repos</div>
+            <div class="ppl-mini-track"><div class="ppl-mini-bar" id="pplRestProg" style="background:#38BDF8;width:100%;"></div></div>
+          </div>
+          <div class="ppl-rest-btns">
+            <button type="button" class="ppl-rest-mini" id="pplRestPauseBtn" data-action="rest-pause" aria-label="Pause chrono repos">⏸</button>
+            <button type="button" class="ppl-rest-mini" data-action="rest-plus15">+15 s</button>
+            <button type="button" class="ppl-rest-mini is-skip" data-action="rest-skip">Passer</button>
+          </div>
+        </div>
+        <button type="button" class="ppl-finish-btn" id="pplFinishBtn" data-action="finish-session">✓ Terminer la séance</button>
+      </div>
+    </section>
   </main>
 
   <!-- Bottom Sheet Programme -->
@@ -1876,6 +1927,55 @@
           <button type="button" class="feeling-btn" data-feeling="Nickel"><span>💪</span><span>Nickel</span></button>
           <button type="button" class="feeling-btn" data-feeling="Dur"><span>🔥</span><span>Dur</span></button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modales PPL -->
+  <div class="modal-backdrop" id="pplRecapModal" role="dialog" aria-modal="true" aria-labelledby="pplRecapTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="pplRecapTitle">Récapitulatif PPL</div>
+        <button type="button" class="modal-close" data-close="pplRecapModal" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body" id="pplRecapBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pplSettingsModal" role="dialog" aria-modal="true" aria-labelledby="pplSettingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="pplSettingsTitle">Paramètres PPL & Sauvegarde</div>
+        <button type="button" class="modal-close" data-close="pplSettingsModal" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body" id="pplSettingsBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pplHistoryModal" role="dialog" aria-modal="true" aria-labelledby="pplHistoryTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="pplHistoryTitle">Historique PPL</div>
+        <button type="button" class="modal-close" data-close="pplHistoryModal" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body" id="pplHistoryBody"></div>
+    </div>
+  </div>
+
+  <div class="ppl-video-modal-backdrop" id="pplVideoModal" role="dialog" aria-modal="true" aria-labelledby="pplVideoModalTitle">
+    <div class="ppl-video-modal-head">
+      <div class="ppl-video-modal-title" id="pplVideoModalTitle">Aperçu mouvement</div>
+      <button type="button" class="modal-close" data-vid-close="1" aria-label="Fermer">×</button>
+    </div>
+    <video class="ppl-video-modal-player" id="pplVideoModalPlayer" loop muted playsinline controls></video>
+    <div class="ppl-video-modal-controls">
+      <div class="ppl-vid-group">
+        <button type="button" class="ppl-vid-btn" data-modal-play="1">⏸ Pause</button>
+      </div>
+      <div class="ppl-vid-group">
+        <button type="button" class="ppl-vid-btn" data-modal-rate="0.5">0.5×</button>
+        <button type="button" class="ppl-vid-btn" data-modal-rate="0.75">0.75×</button>
+        <button type="button" class="ppl-vid-btn active" data-modal-rate="1">1×</button>
       </div>
     </div>
   </div>
@@ -3929,6 +4029,9 @@
       resetTimer();
     })();
   </script>
+<script src="./ppl/workoutData.js"></script>
+<script src="./ppl/progressionEngine.js"></script>
+<script src="./ppl/pplApp.js"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
