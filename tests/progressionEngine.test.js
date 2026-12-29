@@ -312,15 +312,17 @@ test('8. Tous les videoFile référencés dans workoutData.js existent et ne son
   const checked = new Set();
   for (const session of DATA.SESSIONS) {
     for (const exo of session.exercises) {
-      if (exo.videoFile) checked.add(exo.videoFile);
+      assert.ok(exo.videoFile, `Exercice sans vidéo : ${exo.id}`);
+      checked.add(exo.videoFile);
       if (Array.isArray(exo.variants)) {
         for (const v of exo.variants) {
-          if (v.videoFile) checked.add(v.videoFile);
+          assert.ok(v.videoFile, `Variante sans vidéo : ${exo.id}/${v.id}`);
+          checked.add(v.videoFile);
         }
       }
     }
   }
-  assert.equal(checked.size, 23);
+  assert.equal(checked.size, 27);
   for (const rel of checked) {
     const abs = path.join(ROOT, rel);
     assert.equal(fs.existsSync(abs), true, `Clip manquant : ${rel}`);

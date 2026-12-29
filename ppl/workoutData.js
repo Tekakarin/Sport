@@ -54,14 +54,14 @@
           tempoStageDefault: 0,
           activeVariantId: 'default',
           nextHarderVariantId: null,
-          videoFile: null,
-          videoBadge: 'Sans vidéo',
+          videoFile: 'videos/ppl/push_elevated_pushups_ref.mp4',
+          videoBadge: 'Animation de référence (pieds surélevés sur le bord du lit)',
           variants: [
             {
               id: 'default',
               label: 'Pieds surélevés',
-              videoFile: null,
-              videoBadge: 'Sans vidéo',
+              videoFile: 'videos/ppl/push_elevated_pushups_ref.mp4',
+              videoBadge: 'Animation de référence (pieds surélevés sur le bord du lit)',
               loadMode: 'bodyweight',
               defaultLoadKg: 0,
               maxKg: null
@@ -89,14 +89,14 @@
           tempoStageDefault: 0,
           activeVariantId: 'default',
           nextHarderVariantId: 'weighted_backpack_pushups',
-          videoFile: null,
-          videoBadge: 'Sans vidéo',
+          videoFile: 'videos/ppl/push_classic_pushups_ref.mp4',
+          videoBadge: 'Animation de référence (amplitude complète)',
           variants: [
             {
               id: 'default',
               label: 'Poids de corps',
-              videoFile: null,
-              videoBadge: 'Sans vidéo',
+              videoFile: 'videos/ppl/push_classic_pushups_ref.mp4',
+              videoBadge: 'Animation de référence (amplitude complète)',
               loadMode: 'bodyweight',
               defaultLoadKg: 0,
               maxKg: null
@@ -104,8 +104,8 @@
             {
               id: 'weighted_backpack_pushups',
               label: 'Lest sac à dos',
-              videoFile: null,
-              videoBadge: 'Sans vidéo · Lest sac à dos',
+              videoFile: 'videos/ppl/push_classic_pushups_ref.mp4',
+              videoBadge: 'Animation de référence (ajouter un sac à dos lesté)',
               loadMode: 'bodyweight',
               defaultLoadKg: 2,
               maxKg: null,
@@ -594,14 +594,14 @@
           tempoStageDefault: 0,
           activeVariantId: 'split_squat',
           nextHarderVariantId: 'bulgarian_split_squat',
-          videoFile: null,
-          videoBadge: 'Sans vidéo',
+          videoFile: 'videos/ppl/legs_split_squat_ref.mp4',
+          videoBadge: 'Animation de référence (à exécuter avec 2 haltères en main)',
           variants: [
             {
               id: 'split_squat',
               label: 'Split Squat',
-              videoFile: null,
-              videoBadge: 'Sans vidéo',
+              videoFile: 'videos/ppl/legs_split_squat_ref.mp4',
+              videoBadge: 'Animation de référence (à exécuter avec 2 haltères en main)',
               loadMode: 'dumbbell_per_hand',
               defaultLoadKg: 8,
               maxKg: 10,
@@ -611,8 +611,8 @@
             {
               id: 'bulgarian_split_squat',
               label: 'Squat Bulgare',
-              videoFile: null,
-              videoBadge: 'Sans vidéo',
+              videoFile: 'videos/ppl/legs_bulgarian_split_squat_ref.mp4',
+              videoBadge: 'Animation de référence (pied arrière surélevé sur le bord du lit)',
               loadMode: 'dumbbell_per_hand',
               defaultLoadKg: 8,
               maxKg: 10,
