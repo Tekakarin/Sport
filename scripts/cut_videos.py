@@ -26,28 +26,28 @@ CLIPS: list[dict[str, str | None]] = [
     {"out": "push_hex_press_alt.mp4", "src": "1000062843.mp4", "start": "00:09.0", "end": "00:16.0"},
     {"out": "push_floor_press_alt.mp4", "src": "1000062840.mp4", "start": "00:03.0", "end": "00:07.8"},
     {"out": "push_shoulder_press.mp4", "src": "1000062840.mp4", "start": "00:17.0", "end": "00:25.8"},
-    {"out": "push_lateral_raises.mp4", "src": "1000062844.mp4", "start": "00:06.0", "end": "00:09.2"},
+    {"out": "push_lateral_raises.mp4", "src": "1000062844.mp4", "start": "00:06.4", "end": "00:09.2"},
     {"out": "push_overhead_triceps.mp4", "src": "1000062840.mp4", "start": "00:08.0", "end": "00:16.8"},
     # --- Séance 2 : PULL ---
     {"out": "pull_row_wide.mp4", "src": "1000062841.mp4", "start": "00:03.0", "end": "00:07.8"},
-    {"out": "pull_row_close.mp4", "src": "1000062845.mp4", "start": "00:08.0", "end": "00:16.8"},
+    {"out": "pull_row_close.mp4", "src": "1000062845.mp4", "start": "00:08.2", "end": "00:16.8"},
     {"out": "pull_rear_delt_fly.mp4", "src": "1000062841.mp4", "start": "00:08.0", "end": "00:16.8"},
-    {"out": "pull_upright_row.mp4", "src": "1000062849.mp4", "start": "00:08.8", "end": "00:11.4"},
+    {"out": "pull_upright_row.mp4", "src": "1000062849.mp4", "start": "00:09.2", "end": "00:11.4"},
     {"out": "pull_bicep_curl.mp4", "src": "1000062841.mp4", "start": "00:35.0", "end": "00:43.8"},
     {"out": "pull_hammer_curl.mp4", "src": "1000062841.mp4", "start": "00:44.0", "end": "00:52.8"},
     {"out": "pull_reverse_curl.mp4", "src": "1000062841.mp4", "start": "00:53.0", "end": None},
     # --- Séance 3 : LEGS ---
     {"out": "legs_squat_ref_goblet.mp4", "src": "1000062840.mp4", "start": "00:44.0", "end": "00:52.8"},
-    {"out": "legs_squat_ref_sumo.mp4", "src": "1000062848.mp4", "start": "00:09.6", "end": "00:14.2"},
+    {"out": "legs_squat_ref_sumo.mp4", "src": "1000062848.mp4", "start": "00:09.9", "end": "00:14.2"},
     {"out": "legs_rdl_ref.mp4", "src": "1000062841.mp4", "start": "00:26.0", "end": "00:34.8"},
     {"out": "legs_rdl_angle_guide.mp4", "src": "1000062848.mp4", "start": "00:14.8", "end": "00:19.8"},
-    {"out": "legs_glute_bridge_ref.mp4", "src": "1000062847.mp4", "start": "00:11.6", "end": "00:16.1"},
-    {"out": "legs_calf_raise_ref.mp4", "src": "1000062847.mp4", "start": "00:07.8", "end": "00:11.2"},
+    {"out": "legs_glute_bridge_ref.mp4", "src": "1000062847.mp4", "start": "00:11.8", "end": "00:15.1"},
+    {"out": "legs_calf_raise_ref.mp4", "src": "1000062847.mp4", "start": "00:08.0", "end": "00:11.2"},
     # --- Finisher Abdos ---
-    {"out": "abs_toe_touch.mp4", "src": "1000062842.mp4", "start": "00:00.0", "end": "00:02.9"},
-    {"out": "abs_middle_crunch.mp4", "src": "1000062842.mp4", "start": "00:03.0", "end": "00:05.9"},
-    {"out": "abs_obliques.mp4", "src": "1000062842.mp4", "start": "00:06.0", "end": "00:08.9"},
-    {"out": "abs_knee_tucks.mp4", "src": "1000062842.mp4", "start": "00:09.0", "end": "00:15.4"},
+    {"out": "abs_toe_touch.mp4", "src": "1000062842.mp4", "start": "00:00.0", "end": "00:02.7"},
+    {"out": "abs_middle_crunch.mp4", "src": "1000062842.mp4", "start": "00:03.1", "end": "00:05.8"},
+    {"out": "abs_obliques.mp4", "src": "1000062842.mp4", "start": "00:06.6", "end": "00:08.9"},
+    {"out": "abs_knee_tucks.mp4", "src": "1000062842.mp4", "start": "00:09.7", "end": "00:15.4"},
 ]
 
 

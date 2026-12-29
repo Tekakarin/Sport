@@ -330,3 +330,48 @@ test('8. Tous les videoFile référencés dans workoutData.js existent et ne son
     assert.ok(stat.size > 10_000, `Clip trop petit/vide : ${rel} (${stat.size} bytes)`);
   }
 });
+
+test('9. Correctifs audit : preserveTempoOnLoadUp, alignement tempoStageDefault, lest pompes surélevées, formatPrLabel', () => {
+  // Floor Flyes conserve sa descente 3 s (tempoStage = 1) quand la charge monte de 6 à 7 kg
+  const fly = DATA.EXERCISE_MAP.push_floor_flyes;
+  assert.equal(fly.tempoStageDefault, 1);
+  assert.equal(fly.preserveTempoOnLoadUp, true);
+  const stFly = ENGINE.createInitialExerciseState(fly);
+  const rFly = ENGINE.evaluateExerciseProgression({
+    exercise: fly,
+    state: stFly,
+    loggedSets: makeSets([15, 15, 15], 6),
+    cleanForm: true,
+    userSettings: ENGINE.createDefaultUserSettings()
+  });
+  assert.equal(rFly.advice.type, 'load_up');
+  assert.equal(rFly.advice.patch.currentTargetLoadKg, 7);
+  assert.equal(rFly.advice.patch.tempoStage, 1);
+
+  // Exercices dont la consigne inclut déjà tempo lent + pause démarrent à tempoStageDefault = 2
+  for (const id of ['push_classic_pushups', 'pull_row_close', 'legs_squat_dumbbells', 'legs_glute_bridge', 'legs_calf_raise']) {
+    assert.equal(DATA.EXERCISE_MAP[id].tempoStageDefault, 2, `${id} devrait démarrer à tempoStageDefault=2`);
+  }
+
+  // Pompes pieds surélevés proposent bien la variante lest sac à dos au palier max
+  const elev = DATA.EXERCISE_MAP.push_elevated_pushups;
+  const stElev = Object.assign(ENGINE.createInitialExerciseState(elev), {
+    tempoStage: 2,
+    currentRestSec: elev.restMinFloorSec
+  });
+  const rElev = ENGINE.evaluateExerciseProgression({
+    exercise: elev,
+    state: stElev,
+    loggedSets: makeSets([12, 12, 12], 0),
+    cleanForm: true
+  });
+  assert.equal(rElev.advice.type, 'variant_up');
+  assert.equal(rElev.advice.patch.activeVariantId, 'weighted_backpack_pushups');
+  assert.equal(rElev.advice.patch.currentTargetLoadKg, 2);
+
+  // PR label explicite selon loadMode
+  assert.equal(ENGINE.formatPrLabel({ loadKg: 10, reps: 12 }, 'dumbbell_per_hand'), 'PR 10 kg/main × 12');
+  assert.equal(ENGINE.formatPrLabel({ loadKg: 10, reps: 15 }, 'dumbbell_total_2h'), 'PR 10 kg (2M) × 15');
+  assert.equal(ENGINE.formatPrLabel({ loadKg: 0, reps: 15 }, 'bodyweight'), 'PR PDC × 15');
+  assert.equal(ENGINE.formatPrLabel({ loadKg: 2, reps: 12 }, 'bodyweight'), 'PR PDC +2 kg × 12');
+});

@@ -144,6 +144,15 @@
     return kg + ' kg/main';
   }
 
+  function formatPrLabel(bestSet, loadMode) {
+    if (!bestSet) return '';
+    var kg = roundKg(bestSet.loadKg || 0);
+    var loadText = loadMode === 'bodyweight'
+      ? (kg > 0 ? ('PDC +' + kg + ' kg') : 'PDC')
+      : (loadMode === 'dumbbell_total_2h' ? (kg + ' kg (2M)') : (kg + ' kg/main'));
+    return 'PR ' + loadText + ' × ' + bestSet.reps;
+  }
+
   function formatSetsSummary(loggedSets, exercise, variant) {
     var cfg = getEffectiveExerciseConfig(exercise, variant);
     var completed = (loggedSets || []).filter(function (s) { return s && s.completed; });
@@ -402,14 +411,18 @@
       // Niveau 1 : Monter la charge si exercice haltères sous le plafond
       if (isDumbbell && maxKg !== null && targetLoad < maxKg) {
         var nextLoad = roundKg(Math.min(maxKg, targetLoad + stepKg));
+        var nextTempoOnLoad = exercise.preserveTempoOnLoadUp ? tempoStage : 0;
+        var tempoKeepNote = exercise.preserveTempoOnLoadUp && tempoStage > 0
+          ? (' en gardant « ' + getTempoLabel(tempoStage, cfg.pauseCue) + ' »')
+          : '';
         var loadAdvice = {
           type: 'load_up',
           level: 1,
           title: 'Monter à ' + formatLoadLabel(nextLoad, cfg.loadMode),
-          message: targetSets + '×' + repMax + ' propres à ' + targetLoad + ' kg ! Passe à ' + formatLoadLabel(nextLoad, cfg.loadMode) + ' (objectif : ' + targetSets + '×' + repMin + '–' + repMax + ').',
+          message: targetSets + '×' + repMax + ' propres à ' + targetLoad + ' kg ! Passe à ' + formatLoadLabel(nextLoad, cfg.loadMode) + tempoKeepNote + ' (objectif : ' + targetSets + '×' + repMin + '–' + repMax + ').',
           patch: {
             currentTargetLoadKg: nextLoad,
-            tempoStage: 0,
+            tempoStage: nextTempoOnLoad,
             lowPerformanceStreak: 0
           }
         };
@@ -701,6 +714,7 @@
     createInitialStore: createInitialStore,
     getTempoLabel: getTempoLabel,
     formatLoadLabel: formatLoadLabel,
+    formatPrLabel: formatPrLabel,
     formatSetsSummary: formatSetsSummary,
     computeBestSet: computeBestSet,
     evaluateExerciseProgression: evaluateExerciseProgression,

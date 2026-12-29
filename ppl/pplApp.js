@@ -654,7 +654,7 @@
       '<span class="ppl-badge">🎯 ' + esc(ENGINE.formatLoadLabel(st.currentTargetLoadKg, cfg.loadMode)) + '</span>' +
       '<span class="ppl-badge">⏱ ' + st.currentRestSec + ' s</span>' +
       (tempoLabel ? '<span class="ppl-badge is-tempo">🐢 ' + esc(tempoLabel) + '</span>' : '') +
-      (st.bestSet ? '<span class="ppl-badge is-pr">PR ' + (cfg.loadMode === 'bodyweight' && st.bestSet.loadKg === 0 ? 'PDC' : (st.bestSet.loadKg + ' kg')) + ' × ' + st.bestSet.reps + '</span>' : '') +
+      (st.bestSet ? '<span class="ppl-badge is-pr">' + esc(ENGINE.formatPrLabel(st.bestSet, cfg.loadMode)) + '</span>' : '') +
       (st.pendingAdvice ? '<span class="ppl-badge is-up">' + (st.pendingAdvice.type === 'deload' ? '↓ Ajustement' : '↑ Palier suggéré') + '</span>' : '') +
     '</div>';
 
@@ -902,13 +902,39 @@
     }
 
     if (scrollEl) {
+      // Préserver les balises <video> ouvertes pour éviter tout rechargement/clignotement lors des interactions
+      var liveVideos = {};
+      var oldVids = scrollEl.querySelectorAll('video[data-exo-video]');
+      for (var ov = 0; ov < oldVids.length; ov++) {
+        var oldEl = oldVids[ov];
+        var oldId = oldEl.getAttribute('data-exo-video');
+        liveVideos[oldId] = {
+          el: oldEl,
+          src: oldEl.getAttribute('src') || '',
+          paused: oldEl.paused
+        };
+      }
+
       scrollEl.innerHTML = html;
       scrollEl.scrollTop = scrollPos;
-      // Apply playback rates to open videos
+
+      // Ré-attacher les vidéos vivantes si la source n'a pas changé + appliquer la vitesse
       var vids = scrollEl.querySelectorAll('video[data-exo-video]');
       for (var vi = 0; vi < vids.length; vi++) {
-        var vidExoId = vids[vi].getAttribute('data-exo-video');
-        vids[vi].playbackRate = ui.videoRates[vidExoId] || 1;
+        var freshVid = vids[vi];
+        var vidExoId = freshVid.getAttribute('data-exo-video');
+        var kept = liveVideos[vidExoId];
+        var targetVid = freshVid;
+        if (kept && kept.src === (freshVid.getAttribute('src') || '')) {
+          freshVid.parentNode.replaceChild(kept.el, freshVid);
+          targetVid = kept.el;
+          var ppBtn = targetVid.parentNode.querySelector('[data-action="vid-play"]');
+          if (ppBtn) ppBtn.textContent = kept.paused ? '▶' : '⏸';
+          if (!kept.paused) {
+            targetVid.play().catch(function () {});
+          }
+        }
+        targetVid.playbackRate = ui.videoRates[vidExoId] || 1;
       }
     }
 
@@ -1117,13 +1143,23 @@
         ui.videoRates[exo.id] = r;
         var vEl = root.querySelector('video[data-exo-video="' + exo.id + '"]');
         if (vEl) vEl.playbackRate = r;
-        renderPpl();
+        var speedBtns = actionBtn.parentNode.querySelectorAll('[data-action="vid-speed"]');
+        for (var sb = 0; sb < speedBtns.length; sb++) {
+          speedBtns[sb].classList.toggle('active', parseFloat(speedBtns[sb].getAttribute('data-rate')) === r);
+        }
       } else if (action === 'vid-fullscreen') {
         openVideoFullscreen(actionBtn.getAttribute('data-file'), actionBtn.getAttribute('data-title'));
       } else if (action === 'select-variant' && exo) {
         var varId = actionBtn.getAttribute('data-variant');
         var st = getExState(exo);
+        if (varId === st.activeVariantId) return;
         var targetVar = ENGINE.getVariantById(exo, varId);
+        if (targetVar && !targetVar.isGuideOnly && draft && draft.exercises && draft.exercises[exo.id]) {
+          var hasDoneSets = draft.exercises[exo.id].sets.some(function (s) { return s.completed; });
+          if (hasDoneSets && !window.confirm('Changer de variante va réinitialiser les séries déjà cochées de cet exercice. Continuer ?')) {
+            return;
+          }
+        }
         st.activeVariantId = varId;
         if (targetVar && !targetVar.isGuideOnly) {
           if (typeof targetVar.setsTarget === 'number') st.currentTargetSets = targetVar.setsTarget;
@@ -1131,6 +1167,7 @@
           if (typeof targetVar.repMax === 'number') st.currentTargetRepMax = targetVar.repMax;
           if (typeof targetVar.defaultLoadKg === 'number') st.currentTargetLoadKg = targetVar.defaultLoadKg;
           if (typeof targetVar.defaultRestSec === 'number') st.currentRestSec = targetVar.defaultRestSec;
+          if (targetVar.isHarder) st.tempoStage = 0;
           if (draft && draft.exercises && draft.exercises[exo.id]) {
             draft.exercises[exo.id].sets = buildDefaultSetsForExercise(exo);
             persistDraft(ui.activeTab);
@@ -1185,7 +1222,22 @@
           setObj.reps = Math.min(setObj.repsLeft, setObj.repsRight);
         }
         persistDraft(ui.activeTab);
-        renderPpl();
+        // Mise à jour ciblée du champ sans re-rendre toute la page (zéro reload vidéo)
+        var ctrlWrap = actionBtn.closest('.ppl-num-ctrl');
+        if (ctrlWrap) {
+          var fieldInp = ctrlWrap.querySelector('input[data-input-set]');
+          if (fieldInp) fieldInp.value = String(nextVal);
+          if (field === 'loadKg') {
+            var unitSpan = ctrlWrap.querySelector('.ppl-num-unit');
+            var effCfg = getEffCfg(exo);
+            if (unitSpan && !ui.unilatSplitIds[exo.id]) {
+              var unitText = effCfg.loadMode === 'bodyweight'
+                ? (nextVal === 0 ? 'PDC' : 'PDC +')
+                : (effCfg.loadMode === 'dumbbell_total_2h' ? 'kg 2M' : 'kg');
+              unitSpan.textContent = unitText;
+            }
+          }
+        }
       } else if (action === 'toggle-set' && exo && draft.exercises[exo.id]) {
         var idx = parseInt(actionBtn.getAttribute('data-set'), 10);
         var row = draft.exercises[exo.id].sets[idx];
@@ -1251,6 +1303,16 @@
         setObj.reps = Math.min(setObj.repsLeft, setObj.repsRight);
       }
       persistDraft(ui.activeTab);
+      if (field === 'loadKg') {
+        var exoObj = DATA.EXERCISE_MAP[exoId];
+        var unitEl = inp.parentNode ? inp.parentNode.querySelector('.ppl-num-unit') : null;
+        if (exoObj && unitEl && !ui.unilatSplitIds[exoId]) {
+          var cfgNow = getEffCfg(exoObj);
+          unitEl.textContent = cfgNow.loadMode === 'bodyweight'
+            ? (val === 0 ? 'PDC' : 'PDC +')
+            : (cfgNow.loadMode === 'dumbbell_total_2h' ? 'kg 2M' : 'kg');
+        }
+      }
     });
 
     // Recap modal actions
